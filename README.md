@@ -41,6 +41,8 @@ No pop-up da extensão tem a chave **"Aceitar pedidos automaticamente"** (deslig
 - **Mandar mensagem pelo balão:** campo de texto no balão aberto para mandar mensagem para o chat do Muse sem trocar de aba. A mensagem é entregue em segundo plano e o balão confirma ("Mensagem enviada ✓"). Enter também envia (até 500 caracteres). Se já houver um rascunho no chat, a mensagem é acrescentada, não substituída.
 - **Nome do assistente configurável:** o nome do Muse é configurável no pop-up — assim a extensão funciona para qualquer pessoa, com qualquer nome de assistente. Na primeira instalação, configurar o nome é **obrigatório** para ativar o balão.
 - **Balão em todas as abas:** o balão aparece em qualquer site, exceto na própria aba do `muse.ai` (lá o chat já mostra o status). Dá para arrastar na vertical, ele gruda na borda esquerda ou direita, e tem 3 tamanhos (P/M/G) no pop-up.
+
+  ![Balão sobre a página do projeto no GitHub](docs/screenshots/balao-no-github.png)
 - **Pop-up:** campo do nome do assistente, chaves de ligar o balão e de aceitar automaticamente, tamanho do balão e botão "Resetar popup".
 - **Clicar no mascote abre o Muse** em uma nova aba.
 
