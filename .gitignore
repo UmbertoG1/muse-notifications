@@ -1,6 +1,8 @@
 # Backups locais das versões da extensão — não vão para o GitHub.
 backup-extension-*.zip
 muse-notifications-*.zip
+# Prompt usado com o ChatGPT na v1.0.2 — fora do repo a pedido dele.
+prompt-gpt-sincronizacao-balao.md
 # Estado e logs do servidor local de status — mudam a todo momento, só existem no PC.
 status.json
 *.log
