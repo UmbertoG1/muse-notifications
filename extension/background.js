@@ -49,7 +49,7 @@ chrome.runtime.onInstalled.addListener(function () {
     } else {
       if (typeof res.enabled !== 'boolean') patch.enabled = true;
       if (typeof res.minimized !== 'boolean') patch.minimized = false;
-      if (!res.assistantName) { patch.assistantName = 'Poupançudo'; patch.assistantNameSet = true; }
+      if (!res.assistantName) { patch.assistantName = 'Muse'; patch.assistantNameSet = true; }
     }
     if (Object.keys(patch).length) chrome.storage.local.set(patch);
   });

@@ -2,9 +2,9 @@
 
 Extensão Manifest V3 (Edge/Chrome) que coloca um balão flutuante do mascote no navegador e espelha, em tempo real, o que o Muse está fazendo no chat — incluindo **aceitar pedidos de aprovação direto do balão, ou automaticamente**.
 
-Versão atual: **1.3.1**
+Versão atual: **1.3.2**
 
-![Balão do Poupançudo aberto, com o campo de mensagem](docs/screenshots/balao-aberto.png)
+![Balão do Muse aberto, com o campo de mensagem](docs/screenshots/balao-aberto.png)
 
 ## ⭐ Aceitar pedidos automaticamente
 

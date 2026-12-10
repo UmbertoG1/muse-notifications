@@ -10,8 +10,8 @@
   window.__museNotificationsStatusObserver = myId;
 
   // Nome do assistente: vem do pop-up (obrigatório na primeira instalação).
-  // Padrão Poupançudo pra instalação antiga sem o campo salvo.
-  var NAME = 'Poupançudo';
+  // Padrão Muse pra instalação antiga sem o campo salvo.
+  var NAME = 'Muse';
   var AUTO_ACCEPT = false;
   try {
     chrome.storage.local.get(['assistantName', 'autoAccept'], function (res) {

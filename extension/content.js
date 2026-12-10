@@ -1,4 +1,4 @@
-// Muse Notifications — balão flutuante do Poupançudo.
+// Muse Notifications — balão flutuante do Muse.
 // Só roda no frame principal. Lê o status de um servidor local no PC
 // (http://127.0.0.1:8767/status) que o Muse atualiza enquanto trabalha.
 // Minimizado: círculo + nome embaixo; trabalhando, a atividade aparece
@@ -112,12 +112,12 @@
   var card = document.createElement('div');
   card.className = 'card';
   card.innerHTML =
-    '<img class="mascot" alt="Poupançudo" title="Abrir o Muse">' +
+    '<img class="mascot" alt="Muse" title="Abrir o Muse">' +
     '<video class="mascot-media-video hidden" muted loop playsinline preload="auto"></video>' +
     '<video class="mascot-video hidden" muted loop playsinline preload="auto"></video>' +
     '<video class="mascot-idle-video hidden" muted loop playsinline preload="auto"></video>' +
     '<span class="dot" title="status"></span>' +
-    '<div class="name">Poupançudo</div>' +
+    '<div class="name">Muse</div>' +
     '<div class="status"><span class="spark">✨</span><span class="txt">Conectando…</span></div>' +
     '<div class="approval hidden"><div class="appr-title">🔔 Pedido de aprovação</div><div class="appr-list"></div></div>' +
     '<div class="msg-row"><input class="msg-input" type="text" placeholder="digite aqui..." maxlength="500">' +
@@ -129,8 +129,8 @@
   var miniWrap = document.createElement('div');
   miniWrap.className = 'mini-wrap hidden';
   miniWrap.innerHTML =
-    '<div class="mini"><img alt="Poupançudo"><video class="work hidden" muted loop playsinline preload="auto"></video><video class="media hidden" muted loop playsinline preload="auto"></video><video class="idle hidden" muted loop playsinline preload="auto"></video><span class="dot" title="status"></span></div>' +
-    '<div class="mini-label">Poupançudo</div>';
+    '<div class="mini"><img alt="Muse"><video class="work hidden" muted loop playsinline preload="auto"></video><video class="media hidden" muted loop playsinline preload="auto"></video><video class="idle hidden" muted loop playsinline preload="auto"></video><span class="dot" title="status"></span></div>' +
+    '<div class="mini-label">Muse</div>';
 
   var scaler = document.createElement('div');
   scaler.appendChild(card);
@@ -156,7 +156,7 @@
   var txtEl = card.querySelector('.txt');
   var miniLabel = miniWrap.querySelector('.mini-label');
   var nameEl = card.querySelector('.name');
-  var displayName = 'Poupançudo';
+  var displayName = 'Muse';
 
   var state = { enabled: true, minimized: false, side: 'right', dockTop: null, size: 'm' };
   var lastStatus = '';
