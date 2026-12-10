@@ -2,7 +2,7 @@
 
 Extensão Manifest V3 (Edge/Chrome) que coloca um balão flutuante do mascote no navegador e espelha, em tempo real, o que o Muse está fazendo no chat — incluindo **aceitar pedidos de aprovação direto do balão, ou automaticamente**.
 
-Versão atual: **1.1.7**
+Versão atual: **1.3.1**
 
 ![Balão do Poupançudo aberto, com o campo de mensagem](docs/screenshots/balao-aberto.png)
 
@@ -49,10 +49,9 @@ No pop-up da extensão tem a chave **"Aceitar pedidos automaticamente"** (deslig
 - `extension/muse_status.js` roda só no `muse.ai` e observa o DOM visível do chat com `MutationObserver` (mais um batimento a cada 2 s). Ele lê **só texto e rótulos de botão** — nunca usa classes CSS com hash, cookies, tokens ou tráfego de rede.
 - A atividade vale quando o texto parece um passo de verdade (gerúndio: processando, testando, gerando...; ou "aprovação", "andamento", "progresso", "em curso"). O aviso de parada é reenviado de 5 em 5 s, para o balão nunca ficar travado em "trabalhando".
 - O vídeo do orbe entra quando a atividade é uma geração: o texto contém "gerando"/"generating" ou palavras de mídia (áudio, vídeo, imagem, foto, música, narração, clipe, ElevenLabs, Suno). Se o chat mostrar só um "Processando..." genérico, não dá para distinguir e fica o vídeo normal de trabalhando.
-- `extension/background.js` recebe o status de qualquer aba `muse.ai` (mesmo em segundo plano) e compartilha com as outras abas por `chrome.storage.local`. O status ao vivo vale por 7 s; sem ele, o balão usa o servidor local como fallback.
+- `extension/background.js` recebe o status de qualquer aba `muse.ai` (mesmo em segundo plano) e compartilha com as outras abas por `chrome.storage.local`. O status ao vivo vale por 7 s; sem ele, o balão não mostra status.
 - **Aprovações:** o leitor procura cartões de aprovação — um elemento que contém o par aceitar+negar visível (Aceitar: Aprovar, Permitir, Aceitar, Confirmar, Sim; Negar: Negar, Recusar, Rejeitar, Cancelar, Não). Os pedidos vão para `musePendingApprovals` no storage. Com o aceitar automático ligado, o clique acontece direto na página e o pedido não é guardado; com ele desligado, o balão mostra os botões e o clique vai pelo `background.js`, que injeta o clique na aba do Muse.
 - **Mensagens:** o balão grava a mensagem em `musePendingMessage`; o leitor na aba do Muse preenche a caixa do chat e tenta enviar (botão de enviar ou Enter). O resultado volta para o balão.
-- **Servidor local (opcional):** `muse_status_server.py` serve `status.json` em `http://127.0.0.1:8767/status`. O balão consulta a cada 3 s quando não há status ao vivo. `update_status.py "texto" ["detalhe"] [working|idle]` atualiza o status manual. Sem o servidor, o balão só mostra o status ao vivo.
 - **Privacidade:** nada do que você faz no chat sai do navegador, exceto o status local em `127.0.0.1`. A extensão não lê cookies, tokens, senhas ou conteúdo de outras abas além do texto de atividade e dos botões de aprovação no `muse.ai`.
 
 ## Instalar
@@ -85,16 +84,6 @@ Ou baixe o ZIP do repositório e extraia. A pasta que vai para o navegador é a 
 
 O balão precisa rodar em qualquer aba. Clique com o botão direito no ícone da extensão → **Gerenciar extensão** → **Acesso ao site** → **Em todos os sites**.
 
-### 5. Servidor local (opcional)
-
-O status ao vivo funciona sem ele, mas sem o servidor o balão não tem fallback quando não há aba do Muse aberta. Para ligar, na pasta do projeto:
-
-```powershell
-.\start_server.ps1
-```
-
-No Windows; ou `python muse_status_server.py` em qualquer sistema com Python 3.
-
 ## Atualizar
 
 Quando sair uma versão nova, baixe a atualização e, em `edge://extensions` (ou `chrome://extensions`), clique em **Recarregar** na extensão. As abas já abertas não precisam de F5 — a versão nova assume o balão sozinha.
@@ -102,10 +91,8 @@ Quando sair uma versão nova, baixe a atualização e, em `edge://extensions` (o
 ## Problemas comuns
 
 - **O balão não aparece:** confira se o nome do Muse foi salvo no pop-up, se a chave "Mostrar o balão" está ligada e se o acesso ao site está em "Em todos os sites". Recarregue a extensão.
-- **O status não atualiza:** o status ao vivo precisa de uma aba do `muse.ai` aberta. Sem ela, o balão usa o servidor local — rode `start_server.ps1`.
+- **O status não atualiza:** o status ao vivo precisa de uma aba do `muse.ai` aberta.
 - **O pedido de aprovação não aparece no balão:** também precisa de uma aba do Muse aberta (inclusive em segundo plano). Com o aceitar automático ligado, o pedido é aceito direto e nem aparece no balão.
-- **O pop-up mostra "Servidor local offline":** o servidor não está rodando. Rode `start_server.ps1` na pasta do projeto.
-
 ## Usar
 
 - **Abrir/fechar:** clique no mascote para abrir o cartão; **−** minimiza e **×** fecha o balão.
@@ -113,22 +100,6 @@ Quando sair uma versão nova, baixe a atualização e, em `edge://extensions` (o
 - **Aprovar:** com um pedido pendente, clique em **Aceitar** ou **Negar** no balão. Ou ligue **"Aceitar pedidos automaticamente"** no pop-up para não precisar clicar.
 - **Mandar mensagem:** digite no campo do balão e aperte Enter ou o botão ➤.
 - **Configurar:** clique no ícone da extensão na barra do navegador para abrir o pop-up (nome, chaves, tamanho, reset).
-
-## Servidor local (opcional)
-
-```powershell
-# Iniciar (na pasta do projeto)
-.\start_server.ps1
-
-# Parar
-.\stop_server.ps1
-
-# Atualizar o status manual
-python update_status.py "Processando..." "detalhe" working
-python update_status.py "Pronto" "" idle
-```
-
-O servidor escuta na porta **8767**. O status pode ser consultado em `http://127.0.0.1:8767/status`.
 
 ## Estrutura
 
@@ -146,10 +117,7 @@ muse-notifications/
 │   ├── mascote-trabalhando.mp4  # vídeo de trabalhando
 │   ├── mascote-idle.mp4         # vídeo de idle
 │   └── mascote-midia.mp4        # vídeo do orbe (geração)
-├── muse_status_server.py        # servidor local de status (porta 8767)
-├── start_server.ps1 / stop_server.ps1
-├── status.json                  # último status manual
-└── update_status.py             # atualiza o status manual
+└── docs/screenshots/            # prints do balão usados neste README
 ```
 
 ## Permissões

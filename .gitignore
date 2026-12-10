@@ -13,3 +13,9 @@ server.pid
 shot.jpg
 shot.ps1
 tools/
+# Arquivos do servidor local de status — só existem no PC, fora do repo.
+muse_status_server.py
+start_server.ps1
+stop_server.ps1
+update_status.py
+decode_icons.ps1
