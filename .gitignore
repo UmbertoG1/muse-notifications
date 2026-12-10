@@ -1,0 +1,11 @@
+# Backups locais das versões da extensão — não vão para o GitHub.
+backup-extension-*.zip
+muse-notifications-*.zip
+# Estado e logs do servidor local de status — mudam a todo momento, só existem no PC.
+status.json
+*.log
+server.pid
+# Ajudantes locais de desenvolvimento (prints e captura do mascote).
+shot.jpg
+shot.ps1
+tools/
