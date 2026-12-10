@@ -3,6 +3,8 @@ backup-extension-*.zip
 muse-notifications-*.zip
 # Prompt usado com o ChatGPT na v1.0.2 — fora do repo a pedido dele.
 prompt-gpt-sincronizacao-balao.md
+# Pesquisa de extensões — fora do repo a pedido dele.
+docs/pesquisa-extensoes.md
 # Estado e logs do servidor local de status — mudam a todo momento, só existem no PC.
 status.json
 *.log
