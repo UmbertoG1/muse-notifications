@@ -346,7 +346,7 @@
       })
       .catch(function () {
         clearTimeout(timer);
-        fallbackStatus = { text: 'Servidor local offline', online: false, working: false };
+        fallbackStatus = { text: 'Abra o muse.ai pra ver o status', online: false, working: false };
         renderCurrentStatus();
       });
   }
