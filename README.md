@@ -60,7 +60,17 @@ No pop-up da extensão tem a chave **"Aceitar pedidos automaticamente"** (deslig
 
 Funciona no **Microsoft Edge** e no **Google Chrome** (qualquer navegador Chromium).
 
-### 1. Baixar o projeto
+### Instalar pela loja (recomendado)
+
+Instale direto pela Microsoft Edge Add-ons:
+
+**[Muse Notifications na Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/mgdaencdgcoindggengeijdgcacneklp)**
+
+Depois de instalar, faça a primeira configuração (passo 3 abaixo). As atualizações chegam sozinhas pela loja.
+
+### Instalar manualmente (modo desenvolvedor)
+
+#### 1. Baixar o projeto
 
 ```bash
 git clone https://github.com/UmbertoG1/muse-notifications.git
@@ -68,7 +78,7 @@ git clone https://github.com/UmbertoG1/muse-notifications.git
 
 Ou baixe o ZIP do repositório e extraia. A pasta que vai para o navegador é a `extension/` dentro do projeto.
 
-### 2. Carregar a extensão
+#### 2. Carregar a extensão
 
 1. Abra `edge://extensions` (Edge) ou `chrome://extensions` (Chrome).
 2. Ative o **Modo de desenvolvedor**.
@@ -76,19 +86,19 @@ Ou baixe o ZIP do repositório e extraia. A pasta que vai para o navegador é a 
 4. Selecione a pasta `extension/` do projeto.
 5. A extensão **Muse Notifications** aparece na lista, com o ícone do mascote.
 
-### 3. Primeira configuração (obrigatória)
+#### 3. Primeira configuração (obrigatória)
 
 1. Clique no ícone da extensão na barra de ferramentas (se não aparecer, clique no ícone de quebra-cabeça e fixe a extensão).
 2. No pop-up, digite o **nome do seu Muse** no campo e clique em **Salvar**.
 3. O balão ativa sozinho. Sem o nome salvo, o balão fica desligado e a chave travada.
 
-### 4. Permissão de acesso ao site
+#### 4. Permissão de acesso ao site
 
 O balão precisa rodar em qualquer aba. Clique com o botão direito no ícone da extensão → **Gerenciar extensão** → **Acesso ao site** → **Em todos os sites**.
 
 ## Atualizar
 
-Quando sair uma versão nova, baixe a atualização e, em `edge://extensions` (ou `chrome://extensions`), clique em **Recarregar** na extensão. As abas já abertas não precisam de F5 — a versão nova assume o balão sozinha.
+Se você instalou pela loja, as atualizações chegam sozinhas. Se instalou manualmente, baixe a atualização e, em `edge://extensions` (ou `chrome://extensions`), clique em **Recarregar** na extensão. As abas já abertas não precisam de F5 — a versão nova assume o balão sozinha.
 
 ## Problemas comuns
 
