@@ -149,7 +149,7 @@
     var signature = next.working ? 'working:' + next.text : 'idle';
   var now = Date.now();
   var shouldSend = signature !== lastSignature || next.working ||
-    (!next.working && now - lastIdleSentAt > 5000);
+    (!next.working && now - lastIdleSentAt > 4000);
     if (shouldSend) {
       lastSignature = signature;
       if (!next.working) lastIdleSentAt = now;

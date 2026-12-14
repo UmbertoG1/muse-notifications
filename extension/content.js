@@ -20,7 +20,10 @@
   var STATUS_URL = 'http://127.0.0.1:8767/status';
   var POLL_MS = 3000;
   var FETCH_TIMEOUT_MS = 2000;
-  var LIVE_STATUS_TTL_MS = 7000;
+  // 20s: aba do Muse em segundo plano tem o timer estrangulado pelo
+  // Edge (heartbeat de 2s pode virar 1min). Com 7s o balao caia pra
+  // offline direto mesmo com tudo funcionando.
+  var LIVE_STATUS_TTL_MS = 20000;
 
   var host = document.createElement('div');
   host.id = 'muse-notifications-host';
