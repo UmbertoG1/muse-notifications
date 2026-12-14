@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Muse Notifications",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "description": "Balão flutuante com o status do que o Muse está fazendo, em qualquer aba.",
   "permissions": [
     "storage",
-    "scripting"
+    "scripting",
+    "alarms"
   ],
   "host_permissions": [
     "http://127.0.0.1:8767/*",

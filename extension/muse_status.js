@@ -254,11 +254,36 @@
     } catch (e) { /* nunca quebra a leitura do status */ }
   }
 
+  // Porta persistente com o background: aba em segundo plano tem o
+  // setInterval estrangulado pelo Edge (2s vira 1min) e o status
+  // parava de atualizar. Com a porta aberta, o background pede a
+  // leitura a cada 2s pelo alarme dele, que nao e estrangulado.
+  var port = null;
+  function connectPort() {
+    try {
+      port = chrome.runtime.connect({ name: 'muse-status-reader' });
+      port.onMessage.addListener(function (msg) {
+        if (msg && msg.type === 'muse-read-now') publish();
+      });
+      port.onDisconnect.addListener(function () {
+        void chrome.runtime.lastError;
+        port = null;
+        setTimeout(connectPort, 2000);
+      });
+    } catch (e) {
+      port = null;
+      setTimeout(connectPort, 5000);
+    }
+  }
+  connectPort();
+
   function send(message) {
+    // Pela porta quando ela esta aberta; sendMessage como reserva.
+    if (port) {
+      try { port.postMessage(message); return; } catch (e) { port = null; }
+    }
     try {
       chrome.runtime.sendMessage(message, function () {
-        // A closed/reloaded extension can leave lastError set; no UI depends
-        // on this callback, and the periodic scan will reconnect naturally.
         void chrome.runtime.lastError;
       });
     } catch (e) { /* extension unavailable in this page */ }

@@ -1,6 +1,44 @@
 // Muse Notifications — service worker (Manifest V3).
 var LIVE_KEY = 'museLiveStatus';
 var preferredMuseTabId = null;
+var readerPorts = {}; // tabId -> porta do leitor de status daquela aba
+
+// O Edge estrangula o setInterval de aba oculta (2s vira 1min), entao
+// quem manda ler o status e o background: alarme a cada 30s acorda o
+// service worker e pede leitura pras abas do Muse conectadas; entre
+// alarmes, um timer de 2s mantem o ritmo enquanto o worker vive.
+function askReadersToPublish() {
+  Object.keys(readerPorts).forEach(function (tabId) {
+    try { readerPorts[tabId].postMessage({ type: 'muse-read-now' }); }
+    catch (e) { delete readerPorts[tabId]; }
+  });
+}
+try {
+  chrome.alarms.create('muse-status-tick', { periodInMinutes: 0.5 });
+  chrome.alarms.onAlarm.addListener(function (alarm) {
+    if (alarm.name === 'muse-status-tick') askReadersToPublish();
+  });
+} catch (e) { /* sem alarms, o timer abaixo ainda ajuda */ }
+setInterval(askReadersToPublish, 2000);
+
+chrome.runtime.onConnect.addListener(function (port) {
+  if (!port || port.name !== 'muse-status-reader') return;
+  var tabId = port.sender && port.sender.tab && port.sender.tab.id;
+  if (typeof tabId !== 'number' || !isMuseUrl(port.sender.url || '')) {
+    try { port.disconnect(); } catch (e) {}
+    return;
+  }
+  readerPorts[tabId] = port;
+  port.onMessage.addListener(function (message) {
+    handleStatusMessage(message, tabId, function () {});
+  });
+  port.onDisconnect.addListener(function () {
+    void chrome.runtime.lastError;
+    if (readerPorts[tabId] === port) delete readerPorts[tabId];
+  });
+  // Leitura imediata ao conectar: balao acende sem esperar o ciclo.
+  try { port.postMessage({ type: 'muse-read-now' }); } catch (e) {}
+});
 
 function isMuseUrl(url) {
   try {
@@ -153,7 +191,15 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
     sendResponse({ ok: false });
     return;
   }
+  handleStatusMessage(message, tabId, sendResponse);
+  return true;
+});
 
+function handleStatusMessage(message, tabId, sendResponse) {
+  if (!message || (message.type !== 'muse-status' && message.type !== 'muse-status-clear')) {
+    sendResponse({ ok: false });
+    return;
+  }
   if (message.type === 'muse-status-clear') {
     clearLiveFromTab(tabId);
     sendResponse({ ok: true });
@@ -185,8 +231,7 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
       sourceTabId: tabId
     }
   }, function () { sendResponse({ ok: !chrome.runtime.lastError }); });
-  return true;
-});
+}
 
 chrome.tabs.onActivated.addListener(function (activeInfo) {
   chrome.tabs.get(activeInfo.tabId, function (tab) {
