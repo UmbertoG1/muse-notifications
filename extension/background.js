@@ -1,7 +1,8 @@
 // Muse Notifications — service worker (Manifest V3).
 var LIVE_KEY = 'museLiveStatus';
-var preferredMuseTabId = null;
 var readerPorts = {}; // tabId -> porta do leitor de status daquela aba
+var statusByTab = {}; // tabId -> ultimo status lido daquela aba
+var STALE_MS = 25000; // sem leitura nova nesse tempo, a aba nao conta
 
 // O Edge estrangula o setInterval de aba oculta (2s vira 1min), entao
 // quem manda ler o status e o background: alarme a cada 30s acorda o
@@ -49,10 +50,34 @@ function isMuseUrl(url) {
 
 function clearLiveFromTab(tabId) {
   if (typeof tabId !== 'number') return;
-  if (tabId === preferredMuseTabId) preferredMuseTabId = null;
-  chrome.storage.local.get(LIVE_KEY, function (result) {
-    var live = result && result[LIVE_KEY];
-    if (live && live.sourceTabId === tabId) chrome.storage.local.remove(LIVE_KEY);
+  delete statusByTab[tabId];
+  publishAggregate();
+}
+
+// Soma TODAS as abas do Muse abertas: se qualquer conversa estiver
+// trabalhando, o balao mostra trabalhando (a mais recente). So cai pra
+// Pronto quando nenhuma aba tem atividade. Antes so a ultima aba
+// ativada publicava e o balao ficava parado com outra conversa rodando.
+function publishAggregate() {
+  var now = Date.now();
+  var best = null;
+  var anyFresh = false;
+  Object.keys(statusByTab).forEach(function (tabId) {
+    var st = statusByTab[tabId];
+    if (!st || now - st.updatedAt > STALE_MS) { delete statusByTab[tabId]; return; }
+    anyFresh = true;
+    if (st.working && (!best || st.updatedAt > best.updatedAt)) best = st;
+  });
+  if (!anyFresh) { chrome.storage.local.remove(LIVE_KEY); return; }
+  var out = best || { text: 'Pronto', working: false, media: false, updatedAt: now, sourceTabId: null };
+  chrome.storage.local.set({
+    museLiveStatus: {
+      text: out.text,
+      working: out.working,
+      media: out.media,
+      updatedAt: now,
+      sourceTabId: out.sourceTabId
+    }
   });
 }
 
@@ -206,15 +231,9 @@ function handleStatusMessage(message, tabId, sendResponse) {
     return;
   }
 
-  // Aceita de qualquer aba muse.ai, mesmo em segundo plano — é isso que faz
-  // o balão das outras abas acompanhar o chat. Se há um chat preferido
-  // (última aba muse.ai ativada), só ele publica; sem preferido, o primeiro
-  // que publicar vira o preferido.
-  if (preferredMuseTabId !== null && tabId !== preferredMuseTabId) {
-    sendResponse({ ok: false });
-    return;
-  }
-  preferredMuseTabId = tabId;
+  // Aceita de TODAS as abas muse.ai, mesmo em segundo plano, e guarda
+  // o status de cada uma. O balao mostra a soma: qualquer conversa
+  // trabalhando acende o balao, nao so a aba ativada por ultimo.
   var working = message.working === true;
   var media = working && message.media === true;
   var text = working ? String(message.text || '').trim().slice(0, 160) : 'Pronto';
@@ -222,23 +241,16 @@ function handleStatusMessage(message, tabId, sendResponse) {
     sendResponse({ ok: false });
     return;
   }
-  chrome.storage.local.set({
-    museLiveStatus: {
-      text: text,
-      working: working,
-      media: media,
-      updatedAt: Date.now(),
-      sourceTabId: tabId
-    }
-  }, function () { sendResponse({ ok: !chrome.runtime.lastError }); });
+  statusByTab[tabId] = {
+    text: text,
+    working: working,
+    media: media,
+    updatedAt: Date.now(),
+    sourceTabId: tabId
+  };
+  publishAggregate();
+  sendResponse({ ok: true });
 }
-
-chrome.tabs.onActivated.addListener(function (activeInfo) {
-  chrome.tabs.get(activeInfo.tabId, function (tab) {
-    if (chrome.runtime.lastError || !tab) return;
-    if (isMuseUrl(tab.url || '')) preferredMuseTabId = activeInfo.tabId;
-  });
-});
 
 chrome.tabs.onRemoved.addListener(function (tabId) {
   clearLiveFromTab(tabId);
